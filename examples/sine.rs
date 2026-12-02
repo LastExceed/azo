@@ -16,9 +16,8 @@ fn main() {
 	let all = driver::Metadata::enumerate().unwrap();
 	let driver = driver::SafeHandle::new(&all[0].clsid).unwrap();
 
-	if let Err(error) = play_sine(&driver) {
-		println!("{error} - {:?}", driver.last_error());
-	}
+	let Err(error) = play_sine(&driver);
+	println!("{error} - {:?}", driver.last_error());
 }
 
 #[expect(
@@ -27,42 +26,39 @@ fn main() {
 	clippy::infinite_loop,
 	reason = "simplicity"
 )]
-fn play_sine(driver: &driver::SafeHandle) -> azo::Result<()> {
+fn play_sine(driver: &driver::SafeHandle) -> azo::Result<!> {
 	let (sender, receiver) = mpsc::sync_channel::<c_long>(2);
-	SENDER.set(sender).unwrap();
+	SENDER.set(sender).unwrap(); // This function is only called once
 
 	assert!(driver.init(None), "driver failed to initialize");
-	
+
 	let channel_id = ChannelId { input: false, index: 0 }; // first output channel
-	
+
 	let sample_rate = driver.get_sample_rate()?;
 	let sample_type = driver.channel_info(channel_id)?.sample_type;
-	let buffer_size = driver.buffer_size()?.preferred;	
-	let mut sine_wave_generator = create_sine_wave_generator(440.0, sample_rate);
+	let buffer_size = driver.buffer_size()?.preferred;
+	
+	let mut sine_wave = create_sine_wave(440.0, sample_rate);
 	let (sample_size, fn_write) = match_sample_type(sample_type);
 	
 	let buf_ptrs =
 		unsafe { driver.create_buffers([channel_id], buffer_size, &raw const CALLBACKS) }?
 		.next()
-		.unwrap();
+		.unwrap(); // This iter has as many items as `ChannelId`s were supplied
 	
 	driver.start()?;
 	
 	loop {
-		let buf_idx = receiver.recv().unwrap() as usize;
+		let buf_idx = receiver.recv().unwrap() as usize; // The sender never gets dropped
 		let buf_ptr = buf_ptrs[buf_idx].cast::<u8>();
 		let buf_len = buffer_size as usize * sample_size;
 
 		let buf_slice = unsafe { slice::from_raw_parts_mut(buf_ptr, buf_len) };
 		let mut cursor = Cursor::new(buf_slice);
 
-		// This is deliberately inefficient.
-		// It generates the signal sample by sample, over and over.
-		// In praxis, this could be done much more efficiently by pre-rendering the wave once,
-		// and then copying a slice of that on each buffer swap,
-		// but the goal here is to simulate some form of realtime processing.
 		for _ in 0..buffer_size {
-			fn_write(sine_wave_generator.next().unwrap(), &mut cursor).unwrap();
+			let sample = sine_wave.next().unwrap(); // The iter is infinte
+			fn_write(sample, &mut cursor).unwrap(); // `buf_slice` is sized accordingly
 		}
 
 		// See the doc-comment of this function for context.
@@ -73,24 +69,22 @@ fn play_sine(driver: &driver::SafeHandle) -> azo::Result<()> {
 	}
 }
 
-fn create_sine_wave_generator(frequency: f64, sample_rate: f64) -> impl Iterator<Item=f64> {
+/// Creates an infinite iterator over the samples of a sine wave.
+fn create_sine_wave(frequency: f64, sample_rate: f64) -> impl Iterator<Item=f64> {
 	let mut phase = 0.0;
 	
 	iter::from_fn(move || {
-		let sample = (phase * TAU).sin();
-
 		phase += frequency / sample_rate;
 		phase %= 1.0;
 
-		Some(sample)
+		Some((phase * TAU).sin())
 	})
 }
 
 /// Writes a single sample, converted to the driver's native sample format.
-type SampleWriter<W> = fn(f64, &mut W) -> io::Result<()>;
+type FnWriteSample<W> = fn(f64, &mut W) -> io::Result<()>;
 
-/// Could be cleaned up with macros and/or numtraits, but that would likely make it harder to read
-fn match_sample_type<W: Write>(sample_type: SampleType) -> (usize, SampleWriter<W>) {
+fn match_sample_type<W: Write>(sample_type: SampleType) -> (usize, FnWriteSample<W>) {
 	const I18_MAX: i32 = 0x00_01_FF_FF;
 	const I20_MAX: i32 = 0x00_07_FF_FF;
 	const I24_MAX: i32 = 0x00_7F_FF_FF;
@@ -132,19 +126,11 @@ static CALLBACKS: Callbacks = Callbacks {
 
 /// for compatibility and simplicity, this example always assumes `direct_process == false`
 unsafe extern "system" fn buffer_switch(buffer_index: c_long, _direct_process: Bool) {
-	let send_result = SENDER.get().unwrap().try_send(buffer_index);
-	
-	use TrySendError::*;
-	match send_result {
-		Ok(()) | // nothing more to do here, the rest is up to the processing thread
-		
-		Err(Full(_)) => (),     // processing thread fell behind / froze / died / whatever.
-		                        // An underrun is imminent (audible glitches).
-			                    // In production, consider handling this scenario more gracefully
-								// e.g. by initiating a buffer size increase.
-
-		Err(Disconnected(_)) => panic!("mpsc channel disconnected")
-	}
+	SENDER
+	.get()
+	.unwrap() // Trust the OnceLock to be initialized
+	.try_send(buffer_index)
+	.unwrap(); // Trust the channel to stay valid and uncongested forever
 }
 
 unsafe extern "system" fn sample_rate_did_change(_rate: SampleRate) {
