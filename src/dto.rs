@@ -3,19 +3,19 @@ use std::num::NonZeroI32;
 use crate::utils::cstring_from_bytes_until_nul;
 use azo_sys as sys;
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ChannelCounts {
     pub in_: i32,
     pub out: i32
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Latencies {
     pub in_: i32,
     pub out: i32
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SamplePosition {
     pub position  : i64,
     pub time_stamp: i64
@@ -65,7 +65,7 @@ impl From<sys::ChannelInfo> for ChannelInfoResponse {
 /// 2. The spec unfortunately fails to state the inverse, which technically allows `granularity == 0`
 ///    as an alternative expression of `granularity == max - min`, when `min != max`.
 ///    (This would translate to "only the minimum and maximum exactly are supported")
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct BufferSize {
     pub min: i32,
     pub max: i32,

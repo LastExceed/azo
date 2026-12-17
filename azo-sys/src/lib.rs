@@ -140,7 +140,7 @@ impl ResultCode {
 }
 
 #[repr(C, packed(4))]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TimeCode {
 	pub speed: c_double,
 	pub time_code_samples: Samples,
@@ -183,7 +183,7 @@ bitflags! {
 }
 
 #[repr(C, packed(4))]
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct TimeInfo {
 	pub speed          : c_double,
 	pub system_time    : TimeStamp,
@@ -208,7 +208,7 @@ bitflags! {
 }
 
 #[repr(C)]
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Time {
     pub _reserved: [i32; 4],
     pub time_info: TimeInfo,
@@ -333,7 +333,7 @@ impl MessageSelector {
 }
 
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ClockSource {
     /// For use in [`IIASIORedecl::set_clock_source()`]
     pub index: ClockSourceIndex,
@@ -349,7 +349,7 @@ pub struct ClockSource {
 }
 
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChannelInfo {
 	pub channel      : ChannelIndex,
 	pub is_input     : Bool,
@@ -360,7 +360,7 @@ pub struct ChannelInfo {
 }
 
 #[repr(C, packed(4))]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct BufferInfo {
 	pub is_input   : Bool,
 	pub channel_num: ChannelIndex,
@@ -406,7 +406,7 @@ impl FutureSelector {
 }
 
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct InputMonitor {
 	/// `-1` = all
 	pub input: ChannelIndex,
@@ -427,7 +427,7 @@ pub struct InputMonitor {
 
 #[cfg(feature = "undocumented")]
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ChannelControls {
 	/// in-param
 	pub channel: ChannelIndex,
@@ -446,7 +446,7 @@ pub struct ChannelControls {
 
 #[cfg(feature = "undocumented")]
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TransportParameters {
 	pub command        : TransportParametersCommand,
 	pub sample_position: Samples,
@@ -476,14 +476,14 @@ c_enum!(IoFormatType,
 );
 
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct IoFormat {
 	pub format_type: IoFormatType,
 	pub _placeholder: [c_char; 512 - size_of::<IoFormatType>()]
 }
 
 #[repr(C)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct InternalBufferInfo {
 	pub input_samples: i32,
 	pub output_samples: i32
