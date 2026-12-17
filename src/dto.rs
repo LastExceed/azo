@@ -1,18 +1,18 @@
-use std::ffi::{CString, c_long};
+use std::ffi::CString;
 use std::num::NonZeroI32;
 use crate::utils::cstring_from_bytes_until_nul;
 use azo_sys as sys;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ChannelCounts {
-    pub in_: c_long,
-    pub out: c_long
+    pub in_: i32,
+    pub out: i32
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Latencies {
-    pub in_: c_long,
-    pub out: c_long
+    pub in_: i32,
+    pub out: i32
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

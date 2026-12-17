@@ -1,7 +1,6 @@
 use std::f64::consts::TAU;
-use std::ffi::{c_long, c_void};
+use std::ffi::c_void;
 use std::io::{self, Cursor, Write};
-use std::sync::mpsc::TrySendError;
 use std::{iter, slice};
 use std::sync::mpsc;
 use std::sync::OnceLock;
@@ -10,7 +9,7 @@ use azo::driver;
 use azo::dto::ChannelId;
 use azo::sys::*;
 
-static SENDER: OnceLock<mpsc::SyncSender<c_long>> = OnceLock::new();
+static SENDER: OnceLock<mpsc::SyncSender<i32>> = OnceLock::new();
 
 fn main() {
 	let all = driver::Metadata::enumerate().unwrap();
@@ -27,7 +26,7 @@ fn main() {
 	reason = "simplicity"
 )]
 fn play_sine(driver: &driver::SafeHandle) -> azo::Result<!> {
-	let (sender, receiver) = mpsc::sync_channel::<c_long>(2);
+	let (sender, receiver) = mpsc::sync_channel::<i32>(2);
 	SENDER.set(sender).unwrap(); // This function is only called once
 
 	assert!(driver.init(None), "driver failed to initialize");
@@ -125,7 +124,7 @@ static CALLBACKS: Callbacks = Callbacks {
 };
 
 /// for compatibility and simplicity, this example always assumes `direct_process == false`
-unsafe extern "system" fn buffer_switch(buffer_index: c_long, _direct_process: Bool) {
+unsafe extern "system" fn buffer_switch(buffer_index: i32, _direct_process: Bool) {
 	SENDER
 	.get()
 	.unwrap() // Trust the OnceLock to be initialized
@@ -139,16 +138,16 @@ unsafe extern "system" fn sample_rate_did_change(_rate: SampleRate) {
 
 const unsafe extern "system" fn asio_message(
 	_selector: MessageSelector,
-	_value   : c_long,
+	_value   : i32,
 	_message : *const c_void,
 	_opt     : *const f64
-) -> c_long {
+) -> i32 {
 	Bool::FALSE.0
 }
 
 unsafe extern "system" fn buffer_switch_time_info(
 	_params             : *mut Time,
-	_double_buffer_index: c_long,
+	_double_buffer_index: i32,
 	_direct_process     : Bool
 ) -> *mut Time {
 	unimplemented!()

@@ -1,7 +1,7 @@
 mod utils;
 mod worker;
 
-use std::ffi::{CString, c_long, c_void};
+use std::ffi::{CString, c_void};
 use std::fmt::Debug;
 use std::sync::Arc;
 use tap::Pipe;
@@ -40,7 +40,7 @@ enum Method {
 	OpenControlPanel,
 	OutputReady,
 	
-	CreateBuffers { channels: Vec<dto::ChannelId>, buffer_size: c_long, callbacks: *const sys::Callbacks},
+	CreateBuffers { channels: Vec<dto::ChannelId>, buffer_size: i32, callbacks: *const sys::Callbacks},
 	Future { selector: sys::FutureSelector, opt: *mut c_void }
 }
 
@@ -133,7 +133,7 @@ impl Driver for Proxy {
 	unsafe fn create_buffers(
 		&self,
 		channels: impl IntoIterator<Item=dto::ChannelId>,
-		buffer_size: c_long,
+		buffer_size: i32,
 		callbacks: *const sys::Callbacks
 	) -> crate::Result<impl Iterator<Item=[*mut c_void; 2]>> {
 		let method = Method::CreateBuffers {

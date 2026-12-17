@@ -10,7 +10,7 @@ macro_rules! c_enum {
 		#[repr(transparent)]
 		#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 		$(#[$struct_attr])*
-		pub struct $enum_name(pub std::ffi::c_long);
+		pub struct $enum_name(pub i32);
 
 		impl $enum_name {
 			$(
@@ -41,14 +41,14 @@ macro_rules! c_enum {
 		}
 		
 		#[automatically_derived]
-		impl From<std::ffi::c_long> for $enum_name {
-			fn from(value: std::ffi::c_long) -> Self {
+		impl From<i32> for $enum_name {
+			fn from(value: i32) -> Self {
 				Self(value)
 			}
 		}
 		
 		#[automatically_derived]
-		impl From<$enum_name> for std::ffi::c_long {
+		impl From<$enum_name> for i32 {
 			fn from(value: $enum_name) -> Self {
 				value.0
 			}

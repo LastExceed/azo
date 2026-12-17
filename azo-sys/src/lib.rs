@@ -24,41 +24,41 @@ use self::utils::I64Split;
 /// as it re-declares the already re-decleared interface AGAIN. But that name would be excessively noisy, and probably cause more confusion than clarity.
 #[interface]
 pub unsafe trait IIASIORedecl: IUnknown {
-	pub fn init               (&self, sys_ref: *mut c_void                                                                               ) -> Bool;
-	pub fn get_driver_name    (&self, name: *mut u8                                                                                      ) -> ();
-	pub fn get_driver_version (&self,                                                                                                    ) -> DriverVersion;
-	pub fn get_error_message  (&self, string: *mut u8                                                                                    ) -> ();
-	pub fn start              (&self,                                                                                                    ) -> ResultCode;
-	pub fn stop               (&self,                                                                                                    ) -> ResultCode;
-	pub fn get_channels       (&self, num_input_channels: *mut c_long, num_output_channels: *mut c_long                                  ) -> ResultCode;
-	pub fn get_latencies      (&self, input_latency: *mut c_long, output_latency: *mut c_long                                            ) -> ResultCode;
-	pub fn get_buffer_size    (&self, min_size: *mut c_long, max_size: *mut c_long, preferred_size: *mut c_long, granularity: *mut c_long) -> ResultCode;
-	pub fn can_sample_rate    (&self, sample_rate: SampleRate                                                                            ) -> ResultCode;
-	pub fn get_sample_rate    (&self, sample_rate: *mut SampleRate                                                                       ) -> ResultCode;
-	pub fn set_sample_rate    (&self, sample_rate: SampleRate                                                                            ) -> ResultCode;
-	pub fn get_clock_sources  (&self, clocks: *mut ClockSource, num_sources: *mut c_long                                                 ) -> ResultCode;
-	pub fn set_clock_source   (&self, reference: ClockSourceIndex                                                                        ) -> ResultCode;
-	pub fn get_sample_position(&self, s_pos: *mut Samples, t_stamp: *mut TimeStamp                                                       ) -> ResultCode;
-	pub fn get_channel_info   (&self, info: *mut ChannelInfo                                                                             ) -> ResultCode;
-	pub fn create_buffers     (&self, buffer_infos: *mut BufferInfo, num_channels: c_long, buffer_size: c_long, callbacks: *mut Callbacks) -> ResultCode;
-	pub fn dispose_buffers    (&self,                                                                                                    ) -> ResultCode;
-	pub fn control_panel      (&self,                                                                                                    ) -> ResultCode;
-	pub fn future             (&self, selector: FutureSelector, opt: *mut c_void                                                         ) -> ResultCode;
-	pub fn output_ready       (&self,                                                                                                    ) -> ResultCode;
+	pub fn init               (&self, sys_ref: *mut c_void                                                                         ) -> Bool;
+	pub fn get_driver_name    (&self, name: *mut u8                                                                                ) -> ();
+	pub fn get_driver_version (&self,                                                                                              ) -> DriverVersion;
+	pub fn get_error_message  (&self, string: *mut u8                                                                              ) -> ();
+	pub fn start              (&self,                                                                                              ) -> ResultCode;
+	pub fn stop               (&self,                                                                                              ) -> ResultCode;
+	pub fn get_channels       (&self, num_input_channels: *mut i32, num_output_channels: *mut i32                                  ) -> ResultCode;
+	pub fn get_latencies      (&self, input_latency: *mut i32, output_latency: *mut i32                                            ) -> ResultCode;
+	pub fn get_buffer_size    (&self, min_size: *mut i32, max_size: *mut i32, preferred_size: *mut i32, granularity: *mut i32      ) -> ResultCode;
+	pub fn can_sample_rate    (&self, sample_rate: SampleRate                                                                      ) -> ResultCode;
+	pub fn get_sample_rate    (&self, sample_rate: *mut SampleRate                                                                 ) -> ResultCode;
+	pub fn set_sample_rate    (&self, sample_rate: SampleRate                                                                      ) -> ResultCode;
+	pub fn get_clock_sources  (&self, clocks: *mut ClockSource, num_sources: *mut i32                                              ) -> ResultCode;
+	pub fn set_clock_source   (&self, reference: ClockSourceIndex                                                                  ) -> ResultCode;
+	pub fn get_sample_position(&self, s_pos: *mut Samples, t_stamp: *mut TimeStamp                                                 ) -> ResultCode;
+	pub fn get_channel_info   (&self, info: *mut ChannelInfo                                                                       ) -> ResultCode;
+	pub fn create_buffers     (&self, buffer_infos: *mut BufferInfo, num_channels: i32, buffer_size: i32, callbacks: *mut Callbacks) -> ResultCode;
+	pub fn dispose_buffers    (&self,                                                                                              ) -> ResultCode;
+	pub fn control_panel      (&self,                                                                                              ) -> ResultCode;
+	pub fn future             (&self, selector: FutureSelector, opt: *mut c_void                                                   ) -> ResultCode;
+	pub fn output_ready       (&self,                                                                                              ) -> ResultCode;
 }
 
-pub type DriverVersion     = c_long;
-pub type ChannelGroupIndex = c_long;
-pub type ChannelIndex      = c_long;
-pub type ClockSourceIndex  = c_long;
-pub type NonNegativeI32    = c_long;
+pub type DriverVersion     = i32;
+pub type ChannelGroupIndex = i32;
+pub type ChannelIndex      = i32;
+pub type ClockSourceIndex  = i32;
+pub type NonNegativeI32    = i32;
 pub type Samples    = I64Split;
 pub type TimeStamp  = I64Split;
 pub type SampleRate = f64;
 
 #[repr(transparent)]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Bool(pub c_long);
+pub struct Bool(pub i32);
 impl Bool {
 	pub const FALSE: Self = Self(0);
 	pub const TRUE : Self = Self(1);
@@ -210,7 +210,7 @@ bitflags! {
 #[repr(C)]
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Time {
-    pub _reserved: [c_long; 4],
+    pub _reserved: [i32; 4],
     pub time_info: TimeInfo,
     pub time_code: TimeCode,
 }
@@ -219,7 +219,7 @@ pub struct Time {
 /// * `direct_process` indicates whether or not it is safe to do processing on the calling thread.
 pub type BufferSwitch =
 	unsafe extern "system" fn(
-		double_buffer_index: c_long, 
+		double_buffer_index: i32, 
 		direct_process     : Bool
 	);
 	
@@ -233,16 +233,16 @@ pub type SampleRateDidChange =
 pub type AsioMessage =
 	unsafe extern "system" fn(
 		selector: MessageSelector,
-		value   : c_long,
+		value   : i32,
 		message : *const c_void,
 		opt     : *const f64
-	) -> c_long;
+	) -> i32;
 	
 /// Similar to [`BufferSwitch`], but with additional timing info.
 pub type BufferSwitchTimeInfo =
 	unsafe extern "system" fn(
 		params             : *mut Time,
-		double_buffer_index: c_long,
+		double_buffer_index: i32,
 		direct_process     : Bool
 	) -> *mut Time;
 
@@ -450,8 +450,8 @@ pub struct ChannelControls {
 pub struct TransportParameters {
 	pub command        : TransportParametersCommand,
 	pub sample_position: Samples,
-	pub track          : c_long,
-	pub track_switches : [c_long; 16],
+	pub track          : i32,
+	pub track_switches : [i32; 16],
 	pub _placeholder   : [c_char; 64]
 }
 
@@ -485,6 +485,6 @@ pub struct IoFormat {
 #[repr(C)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct InternalBufferInfo {
-	pub input_samples: c_long,
-	pub output_samples: c_long
+	pub input_samples: i32,
+	pub output_samples: i32
 }

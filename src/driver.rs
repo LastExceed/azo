@@ -1,4 +1,4 @@
-use std::ffi::{CString, c_long, c_void};
+use std::ffi::{CString, c_void};
 use std::mem::MaybeUninit;
 use std::num::NonZeroI32;
 use std::{mem, ptr};
@@ -98,7 +98,7 @@ pub trait Driver {
 	unsafe fn create_buffers(
 		&self,
 		channels: impl IntoIterator<Item=ChannelId>,
-		buffer_size: c_long,
+		buffer_size: i32,
 		callbacks: *const Callbacks
 	) -> crate::Result<impl Iterator<Item=[*mut c_void; 2]>>;
 	
@@ -196,7 +196,7 @@ impl Driver for SafeHandle {
 	unsafe fn create_buffers(
 		&self,
 		channels   : impl IntoIterator<Item=ChannelId>,
-		buffer_size: c_long,
+		buffer_size: i32,
 		callbacks  : *const Callbacks
 	) -> crate::Result<impl Iterator<Item=[*mut c_void; 2]>> {
 		unsafe { self.0.create_buffers(channels, buffer_size, callbacks) }
@@ -386,7 +386,7 @@ impl Driver for UnsafeHandle {
 	unsafe fn create_buffers(
 		&self,
 		channels   : impl IntoIterator<Item=ChannelId>,
-		buffer_size: c_long,
+		buffer_size: i32,
 		callbacks  : *const Callbacks
 	) -> crate::Result<impl Iterator<Item=[*mut c_void; 2]>> {
 		let mut infos =
