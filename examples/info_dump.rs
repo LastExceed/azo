@@ -1,4 +1,5 @@
 use std::ffi::CStr;
+use std::ptr;
 use azo::driver;
 use azo::driver::Driver;
 use azo::dto::{ChannelId, Latencies};
@@ -37,7 +38,7 @@ fn main() {
 }
 
 fn dump_info(driver: &impl Driver) -> azo::Result<()> {
-	if !driver.init(None) {
+	if !driver.init(ptr::null_mut()) {
 		println!("init failed - {:?}", driver.last_error());
 	}
 

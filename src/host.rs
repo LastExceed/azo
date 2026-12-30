@@ -20,7 +20,7 @@ const WM_RELEASE_DRIVER: i32 = WM_APP + 2;
 
 #[derive(Debug)]
 enum Method {
-	Init { window_handle: Option<HWND> },
+	Init { sys_ref: *mut c_void },
 	Name,
 	Version,
 	LastError,
@@ -110,7 +110,7 @@ impl Drop for Proxy {
 }
 
 impl Driver for Proxy {
-	fn init              (&self, window_handle: Option<HWND>        ) -> bool                                    { self.call(Method::Init { window_handle }         ) }
+	fn init              (&self, sys_ref: *mut c_void               ) -> bool                                    { self.call(Method::Init { sys_ref }         ) }
 	fn name              (&self                                     ) -> CString                                 { self.call(Method::Name                           ) }
 	fn version           (&self                                     ) -> sys::DriverVersion                      { self.call(Method::Version                        ) }
 	fn last_error        (&self                                     ) -> CString                                 { self.call(Method::LastError                      ) }

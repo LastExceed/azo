@@ -7,7 +7,7 @@ use crate::dto::*;
 use crate::future::AsioFuture;
 use crate::sys::*;
 use crate::utils::{COMInit, ResultCodeExt, cast_decoupled, cstring_from_bytes_until_nul};
-use crate::win::{CLSCTX_SERVER, CoCreateInstance, HWND};
+use crate::win::{CLSCTX_SERVER, CoCreateInstance};
 use tap::Pipe;
 use windows_core::{GUID, HSTRING, IUnknown};
 
@@ -17,7 +17,7 @@ pub use crate::host::Proxy;
 pub trait Driver {
 	/// The spec unfortunately does not elaborate on the purpose of the parameter.
 	#[must_use]
-	fn init(&self, window_handle: Option<HWND>) -> bool;
+	fn init(&self, sys_ref: *mut c_void) -> bool;
 
 	/// Usually (but not necessarily) the same as [`Metadata::description`].
 	#[must_use]
@@ -173,7 +173,7 @@ impl SafeHandle {
 
 // can't use Deref as that would provide access to its `Clone` implementation without ever having to commit to the API contract
 impl Driver for SafeHandle {
-	fn init              (&self, window_handle: Option<HWND>   ) -> bool                               { self.0.init              (window_handle) }
+	fn init              (&self, sys_ref: *mut c_void          ) -> bool                               { self.0.init              (sys_ref      ) }
 	fn name              (&self                                ) -> CString                            { self.0.name              (             ) }
 	fn version           (&self                                ) -> DriverVersion                      { self.0.version           (             ) }
 	fn last_error        (&self                                ) -> CString                            { self.0.last_error        (             ) }
@@ -234,10 +234,8 @@ impl UnsafeHandle {
 }
 
 impl Driver for UnsafeHandle {    
-	fn init(&self, main_window_handle: Option<HWND>) -> bool {
-		let sys_ref = main_window_handle.unwrap_or_default(); 
-
-		unsafe { self.0.init(sys_ref.0) }
+	fn init(&self, sys_ref: *mut c_void) -> bool {
+		unsafe { self.0.init(sys_ref) }
 		.try_into()
 		.unwrap_or(false)
 	}

@@ -19,5 +19,5 @@ default = []
 undocumented = []
 
 [dependencies]
-bitflags = "2.13.2"
-windows-core = "0.100.0"
+bitflags = "2.13"
+windows-core = "0.101"

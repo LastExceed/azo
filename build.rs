@@ -1,8 +1,4 @@
-use std::env;
-
 fn main() {
-	let out_dir = env::var("OUT_DIR").expect("env var `OUT_DIR` should be set by cargo");
-
 	let mut builder = windows_bindgen::builder();
 		
 	builder.filters([
@@ -10,8 +6,6 @@ fn main() {
 		"COINIT_APARTMENTTHREADED",
 		"CoCreateInstance",
 		"CLSCTX_SERVER",
-		"S_OK",
-		"S_FALSE",
 		"E_POINTER",
 		"HWND",
 		"CoUninitialize"
@@ -39,8 +33,7 @@ fn main() {
 	}
 	
 	builder
-	.flat()
+    .full()
 	.dead_code()
-	.output(format!("{out_dir}/windows_bindgen_output.rs"))
 	.write();
 }

@@ -2,7 +2,7 @@ pub mod driver;
 pub mod dto;
 pub mod future;
 mod utils;
-pub mod win;
+mod win;
 #[cfg(feature = "host")]
 mod host;
 
@@ -12,7 +12,6 @@ use sys::ResultCode;
 
 pub use windows_core;
 pub use azo_sys as sys;
-pub use win::HWND;
 #[cfg(feature = "host")]
 pub use self::host::Host;
 

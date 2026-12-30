@@ -30,7 +30,7 @@ impl Worker {
 		let (sender, receiver) = oneshot::channel::<SendSyncHWND>();
 		
 		thread::spawn(move || {
-			let window_handle = unsafe { CreateWindowExW(0, MAKEINTATOM(WINDOW_CLASS.0), None, 0, 0, 0, 0, 0, Some(HWND_MESSAGE), None, None, None) };
+			let window_handle = unsafe { CreateWindowExW(0, MAKEINTATOM(*WINDOW_CLASS), None, 0, 0, 0, 0, 0, Some(HWND_MESSAGE), None, None, None) };
 			sender.send(SendSyncHWND(window_handle)).expect("host should not drop the receiver");
 
 			let mut context = Context::default();
@@ -45,23 +45,23 @@ impl Worker {
 			.pipe(Self)
 	}
 	
-	pub fn send(&self, message: i32, w_param: usize) {
+	pub fn send(&self, message: i32, w_param: WPARAM) {
 		unsafe {
 			SendMessageW(
 				self.0.0,
 				message as _,
-				WPARAM(w_param),
+				w_param,
 				LPARAM::default()
 			);
 		}
 	}
 	
-	pub fn post(&self, message: i32, w_param: usize) -> WinResult<()> {
+	pub fn post(&self, message: i32, w_param: WPARAM) -> WinResult<()> {
 		unsafe {
 			PostMessageW(
 				Some(self.0.0),
 				message as _,
-				WPARAM(w_param),
+				w_param,
 				LPARAM::default()
 			)
 		}
@@ -130,7 +130,7 @@ impl Context {
 	
 	fn create_driver(&mut self, w_param: WPARAM) {
 		let data_exchange = unsafe {
-			ptr::with_exposed_provenance_mut::<DataExchange<&GUID, WinResult<Token>>>(w_param.0)
+			ptr::with_exposed_provenance_mut::<DataExchange<&GUID, WinResult<Token>>>(w_param)
 			.as_mut_unchecked()
 		};
 		
@@ -151,13 +151,13 @@ impl Context {
 
 		// cannot use the `DataExchange` union here,
 		// as the `Response` type depends on the request value
-		let ptr: *mut Request = ptr::with_exposed_provenance_mut(w_param.0);
+		let ptr: *mut Request = ptr::with_exposed_provenance_mut(w_param);
 
 		let (token, method) = unsafe { ptr.read() }; // The request data sits inside a `ManuallyDrop`
 		let driver = &self.drivers[&token];
 
 		match method {
-			Method::Init { window_handle }          => unsafe { ptr::write(ptr.cast(), driver.init              (window_handle)) },
+			Method::Init { sys_ref }                => unsafe { ptr::write(ptr.cast(), driver.init              (sys_ref      )) },
 			Method::Name                            => unsafe { ptr::write(ptr.cast(), driver.name              (             )) },
 			Method::Version                         => unsafe { ptr::write(ptr.cast(), driver.version           (             )) },
 			Method::LastError                       => unsafe { ptr::write(ptr.cast(), driver.last_error        (             )) },
@@ -195,7 +195,6 @@ impl Context {
 	
 	fn release_driver(&mut self, w_param: WPARAM) {
 		w_param
-		.0
 		.pipe(Token)
 		.pipe(|token| self.drivers.remove(&token))
 		.pipe(drop);

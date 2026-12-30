@@ -1,7 +1,7 @@
 use std::f64::consts::TAU;
 use std::ffi::c_void;
 use std::io::{self, Cursor, Write};
-use std::{iter, slice};
+use std::{iter, ptr, slice};
 use std::sync::mpsc;
 use std::sync::OnceLock;
 use azo::driver::Driver;
@@ -29,7 +29,7 @@ fn play_sine(driver: &driver::SafeHandle) -> azo::Result<!> {
 	let (sender, receiver) = mpsc::sync_channel::<i32>(2);
 	SENDER.set(sender).unwrap(); // This function is only called once
 
-	assert!(driver.init(None), "driver failed to initialize");
+	assert!(driver.init(ptr::null_mut()), "driver failed to initialize");
 
 	let channel_id = ChannelId { input: false, index: 0 }; // first output channel
 

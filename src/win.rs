@@ -1,5 +1,6 @@
 #![allow(
     non_snake_case,
+    non_camel_case_types,
     trivial_casts,
     clippy::absolute_paths,
     clippy::missing_safety_doc,
@@ -11,4 +12,4 @@
     reason = "generated"
 )]
 
-include!(concat!(env!("OUT_DIR"), "/windows_bindgen_output.rs"));
+include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
