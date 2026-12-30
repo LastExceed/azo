@@ -9,6 +9,7 @@
     clippy::ptr_as_ptr,
     clippy::decimal_literal_representation,
     clippy::too_many_arguments,
+    clippy::upper_case_acronyms,
     reason = "generated"
 )]
 

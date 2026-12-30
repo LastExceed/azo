@@ -233,7 +233,8 @@ impl UnsafeHandle {
 	}
 }
 
-impl Driver for UnsafeHandle {    
+impl Driver for UnsafeHandle {
+	#[expect(clippy::not_unsafe_ptr_arg_deref, reason = "part of spec")]
 	fn init(&self, sys_ref: *mut c_void) -> bool {
 		unsafe { self.0.init(sys_ref) }
 		.try_into()
