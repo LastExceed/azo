@@ -17,6 +17,8 @@ For Rust bindings to the official [ASIO SDK by Steinberg](https://www.steinberg.
 * `host` - Use this if you are not familiar with COM, but
   * care about correctness a lot
   * need to access driver instances from multiple threads
+  
+* `opinionated` - Highly opinionated wrapper to make driver preparation easier
 
 ### Getting Started
 
