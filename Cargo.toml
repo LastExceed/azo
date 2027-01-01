@@ -24,10 +24,16 @@ repository.workspace = true
 [features]
 default = ["host"]
 host = ["dep:oneshot"]
+opinionated = ["dep:oneshot"]
 undocumented = ["azo-sys/undocumented"]
+
+[[example]]
+name = "tone_opinionated"
+required-features = ["host", "opinionated"]
 
 [dependencies]
 azo-sys = { path = "./azo-sys", version = "0.4" }
+closure-ffi = "5.2.0"
 oneshot = { version = "0.2", features = ["std"], optional = true }
 tap = "1"
 windows-core = "0.101"

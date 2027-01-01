@@ -1,3 +1,5 @@
+#[cfg(feature = "opinionated")]
+pub mod opinionated;
 pub mod driver;
 pub mod dto;
 pub mod future;

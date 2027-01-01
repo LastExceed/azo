@@ -171,7 +171,7 @@ impl SafeHandle {
 	}
 }
 
-// can't use Deref as that would provide access to its `Clone` implementation without ever having to commit to the API contract
+// Must not use Deref, as that would provide access to its `Clone` implementation without ever having to commit to the unsafe API contract
 impl Driver for SafeHandle {
 	fn init              (&self, sys_ref: *mut c_void          ) -> bool                               { self.0.init              (sys_ref      ) }
 	fn name              (&self                                ) -> CString                            { self.0.name              (             ) }

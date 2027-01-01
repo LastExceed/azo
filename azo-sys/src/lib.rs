@@ -113,6 +113,41 @@ c_enum!(SampleType,
 	DSD_I8_NER_8 = 40
 );
 
+impl SampleType {
+	#[must_use]
+	pub const fn size(self) -> Option<usize> {
+		match self {
+			Self::DSD_I8_LSB_1 |
+			Self::DSD_I8_MSB_1 |
+			Self::DSD_I8_NER_8 => Some(1),
+			
+			Self::PCM_I16_MSB |
+			Self::PCM_I16_LSB => Some(2),
+			
+			Self::PCM_I24_MSB |
+			Self::PCM_I24_LSB => Some(3),
+			
+			Self::PCM_I32_MSB |
+			Self::PCM_F32_MSB |
+			Self::PCM_I32_MSB_16 |
+			Self::PCM_I32_MSB_18 |
+			Self::PCM_I32_MSB_20 |
+			Self::PCM_I32_MSB_24 |
+			Self::PCM_I32_LSB |
+			Self::PCM_F32_LSB |
+			Self::PCM_I32_LSB_16 |
+			Self::PCM_I32_LSB_18 |
+			Self::PCM_I32_LSB_20 |
+			Self::PCM_I32_LSB_24 => Some(4),
+			
+			Self::PCM_F64_MSB |
+			Self::PCM_F64_LSB => Some(8),
+			
+			_ => None
+		}
+	}
+}
+
 c_enum!(
 	/// Formery "Error"
 	ResultCode,
